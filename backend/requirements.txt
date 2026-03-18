@@ -1,0 +1,49 @@
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+python-multipart
+
+# LangChain & LangGraph — pinned to 0.3.x for Python 3.14 / numpy 2.x support
+langchain>=0.3,<0.4
+langchain-core>=0.3,<0.4
+langchain-community>=0.3,<0.4
+langchain-groq>=0.2,<0.3
+langchain-google-genai>=2.0,<3.0
+langgraph>=0.2,<0.3
+
+# MCP
+fastmcp>=1.0
+
+# Database — >=2.0.36 required for Python 3.14 (FastIntFlag bug fix)
+sqlalchemy>=2.0.36
+# psycopg2-binary only needed for PostgreSQL — comment out if using SQLite only
+# psycopg2-binary==2.9.9
+
+# Task queue (optional — not needed for local dev)
+# celery==5.4.0
+# redis==5.0.4
+
+# Auth (avoiding bcrypt/passlib version conflicts)
+python-jose[cryptography]
+bcrypt
+passlib
+
+# OCR & Document parsing
+paddlepaddle
+paddleocr
+pytesseract
+pillow
+pdfplumber
+pdf2image
+
+
+python-docx
+
+# Object storage (optional — falls back to local filesystem)
+minio
+
+# Utilities
+pydantic>=2.7,<3
+pydantic-settings>=2.2,<3
+python-dotenv
+httpx
+aiofiles

@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    @apply bg-surface-dark text-slate-100 min-h-screen;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-surface-card;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-brand-700 rounded-full;
+  }
+}
+
+@layer components {
+  /* ── Glass card ──────────────────────────────────────────────────────── */
+  .glass-card {
+    @apply bg-surface-card/80 backdrop-blur-md border border-white/5 rounded-2xl shadow-xl;
+  }
+
+  /* ── Button variants ─────────────────────────────────────────────────── */
+  .btn-primary {
+    @apply inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm
+           bg-brand-600 hover:bg-brand-500 active:bg-brand-700
+           text-white transition-all duration-150 shadow-lg shadow-brand-900/40
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm
+           bg-white/5 hover:bg-white/10 border border-white/10
+           text-slate-200 transition-all duration-150;
+  }
+  .btn-danger {
+    @apply inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm
+           bg-red-600/80 hover:bg-red-600 text-white transition-all duration-150;
+  }
+
+  /* ── Badge ───────────────────────────────────────────────────────────── */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold;
+  }
+  .badge-blue   { @apply badge bg-brand-900/60 text-brand-300 border border-brand-700/40; }
+  .badge-green  { @apply badge bg-emerald-900/60 text-emerald-300 border border-emerald-700/40; }
+  .badge-yellow { @apply badge bg-yellow-900/60 text-yellow-300 border border-yellow-700/40; }
+  .badge-red    { @apply badge bg-red-900/60 text-red-300 border border-red-700/40; }
+  .badge-gray   { @apply badge bg-slate-800 text-slate-300 border border-slate-700/40; }
+  .badge-purple { @apply badge bg-purple-900/60 text-purple-300 border border-purple-700/40; }
+
+  /* ── Input ───────────────────────────────────────────────────────────── */
+  .input {
+    @apply w-full bg-surface-card border border-white/10 rounded-xl px-4 py-2.5
+           text-sm text-slate-100 placeholder-slate-500
+           focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500/50
+           transition-all duration-150;
+  }
+
+  /* ── Stat card ───────────────────────────────────────────────────────── */
+  .stat-card {
+    @apply glass-card p-5 flex flex-col gap-2 animate-fade-in;
+  }
+
+  /* ── Section heading ─────────────────────────────────────────────────── */
+  .section-title {
+    @apply text-lg font-bold text-slate-100 tracking-tight;
+  }
+}
+
+/* Gradient noise background */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(99, 112, 245, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99, 112, 245, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Glow effects */
+.glow-brand {
+  box-shadow: 0 0 40px rgba(99, 112, 245, 0.15);
+}

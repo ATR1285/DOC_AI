@@ -1,5 +1,7 @@
 # DOC AIS - Agentic Document Intelligence System
 
+[![Repository](https://img.shields.io/badge/GitHub-ATR1285%2FDOC__AI-blue?logo=github)](https://github.com/ATR1285/DOC_AI)
+
 DOC AIS is a modern, production-ready AI-powered document processing platform. It leverages PaddleOCR, and LLMs (via Groq) to automate the extraction, classification, and routing of business documents.
 
 ## 🛡️ Enterprise Security Updates (New)

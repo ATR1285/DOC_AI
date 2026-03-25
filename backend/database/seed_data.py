@@ -85,7 +85,8 @@ def seed_sample_documents(db):
             "validation_status": "PASS",
             "risk_level": "low",
             "routing_decision": "AUTO_PROCESS",
-            "assigned_department": "Accounts_Payable",
+            "assigned_department": "Finance / Accounts Department",
+            "priority": "standard",
             "encrypted": True
         },
         {
@@ -108,7 +109,8 @@ def seed_sample_documents(db):
             "validation_status": "PARTIAL",
             "risk_level": "medium",
             "routing_decision": "COMPLIANCE_REVIEW",
-            "assigned_department": "Legal_Compliance",
+            "assigned_department": "Legal Department",
+            "priority": "high",
             "encrypted": True
         }
     ]

@@ -26,10 +26,10 @@ if exist "%PYTHON%" (
             for /f "tokens=*" %%v in ('py -3 --version 2^>^&1') do echo   ✓ %%v  [found via py launcher]
             set "PYTHON=py -3"
         ) else (
-            python3 --version >nul 2>&1
+            python --version >nul 2>&1
             if %errorlevel% equ 0 (
-                for /f "tokens=*" %%v in ('python3 --version 2^>^&1') do echo   ✓ %%v
-                set "PYTHON=python3"
+                for /f "tokens=*" %%v in ('python --version 2^>^&1') do echo   ✓ %%v
+                set "PYTHON=python"
             ) else (
                 echo   ✗ Python NOT installed ^(Windows Store stub doesn't count^)
                 echo     → Download: https://www.python.org/downloads/

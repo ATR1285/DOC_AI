@@ -5,6 +5,7 @@ In local dev mode (REDIS_URL=memory://), the pipeline runs synchronously in a th
 from __future__ import annotations
 
 import os
+import hashlib
 import shutil
 import uuid
 from datetime import datetime
@@ -27,6 +28,42 @@ UPLOAD_DIR = Path("./uploads")
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 ALLOWED_EXTENSIONS = {".pdf", ".jpg", ".jpeg", ".png", ".tiff", ".bmp", ".docx", ".txt"}
+MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024  # 50 MB
+
+# Magic bytes for MIME type verification
+MIME_SIGNATURES = {
+    b"%PDF":         ".pdf",
+    b"\xff\xd8\xff": ".jpg",
+    b"\x89PNG":      ".png",
+    b"PK\x03\x04":   ".docx",   # ZIP-based (docx)
+    b"II*\x00":      ".tiff",
+    b"MM\x00*":      ".tiff",
+    b"BM":           ".bmp",
+}
+
+
+def _validate_mime(data: bytes, declared_ext: str) -> bool:
+    """Return True if the file's magic bytes are consistent with its extension."""
+    # Plain text has no magic bytes — allow it through
+    if declared_ext == ".txt":
+        return True
+    for magic, ext in MIME_SIGNATURES.items():
+        if data.startswith(magic):
+            # JPEG extensions overlap (.jpg / .jpeg)
+            if ext == ".jpg" and declared_ext in (".jpg", ".jpeg"):
+                return True
+            if ext == declared_ext:
+                return True
+            return False  # magic matches a *different* type
+    return False  # unknown magic — reject
+
+
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 class ReviewRequest(BaseModel):
@@ -98,22 +135,36 @@ async def upload_document(
             detail=f"File type '{ext}' not supported. Allowed: {sorted(ALLOWED_EXTENSIONS)}",
         )
 
+    # Read file content — enforce size limit
+    content = await file.read()
+    if len(content) > MAX_FILE_SIZE_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"File too large. Maximum allowed size is {MAX_FILE_SIZE_BYTES // (1024*1024)} MB.",
+        )
+
+    # Validate actual MIME type via magic bytes
+    if not _validate_mime(content[:16], ext):
+        raise HTTPException(
+            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            detail=f"Invalid file content. The file does not match its extension '{ext}'.",
+        )
+
     doc_id = str(uuid.uuid4())
     safe_name = f"{doc_id}{ext}"
     local_path = UPLOAD_DIR / safe_name
 
     with open(local_path, "wb") as f:
-        shutil.copyfileobj(file.file, f)
+        f.write(content)
 
-    # Simplified upload for local storage
-    file_url = f"/api/uploads/{safe_name}"
+    file_hash = _sha256(local_path)
 
     doc = Document(
         id=doc_id,
         filename=file.filename,
         storage_path=str(local_path),
-        file_hash=str(uuid.uuid4()),  # Placeholder for calculation
-        file_size=os.path.getsize(local_path),
+        file_hash=file_hash,
+        file_size=len(content),
         uploaded_by=current_user.user_id,
         processing_status="PENDING",
     )
@@ -164,11 +215,28 @@ def get_result(
     doc = db.query(Document).filter(Document.id == doc_id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
-    
+
+    # Build a file_path the frontend can use to preview the file.
+    # Look for the file directly in uploads/ using the doc_id as the filename prefix.
+    # This is robust regardless of how storage_path was stored or the CWD.
+    file_path: str | None = None
+    uploads_dir = Path(__file__).parent.parent.parent / "uploads"
+    if uploads_dir.exists():
+        for f in uploads_dir.iterdir():
+            if f.name.startswith(doc_id):
+                file_path = f"uploads/{f.name}"
+                break
+    # fallback: try storage_path directly
+    if not file_path and doc.storage_path:
+        sp = Path(doc.storage_path)
+        if sp.exists():
+            file_path = f"uploads/{sp.name}"
+
     return {
         "id": doc.id,
         "filename": doc.filename,
         "file_name": doc.filename,
+        "file_path": file_path,
         "status": doc.processing_status,
         "document_type": doc.document_type,
         "doc_type": doc.document_type,

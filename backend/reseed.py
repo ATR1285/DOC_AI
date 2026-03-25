@@ -16,6 +16,7 @@ def seed_users():
     db = get_db_manager().get_session()
     try:
         defaults = [
+            ("admin123@gmail.com",     "Admin User",         "123456",        "admin"),
             ("admin@docai.local",      "System Admin",       "admin123",      "admin"),
             ("senior@docai.local",     "Senior Reviewer",    "senior123",     "senior_reviewer"),
             ("analyst@docai.local",    "Analyst User",       "analyst123",    "analyst"),

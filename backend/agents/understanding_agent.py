@@ -18,12 +18,12 @@ class UnderstandingAgent:
         self.parser = PydanticOutputParser(pydantic_object=UnderstandingAgentOutput)
         
         self.prompt_template = PromptTemplate(
-            template="""You are an expert document understanding agent with deep knowledge of business documents.
+            template="""You are an expert document understanding agent with deep knowledge of business, legal, HR, and compliance documents.
 
 CONTEXT:
 Filename: {filename}
 OCR Quality: {ocr_confidence:.2f}
-Extracted Text (truncated string):
+Extracted Text (truncated):
 ---
 {ocr_text}
 ---
@@ -31,12 +31,39 @@ Extracted Text (truncated string):
 YOUR TASK:
 Analyze this document and extract structured intelligence.
 
-DOCUMENT TYPES: kyc, invoice, contract, receipt, utility, other.
+DOCUMENT TYPES (pick the most specific match):
+- kyc_aadhaar         : Aadhaar Card, Biometric Update, UID Issues
+- kyc_pan             : PAN Card, Company Registration
+- kyc_other           : Passport, Voter ID, Driving License
+- payroll             : Salary Slip, Pay Slip, Bank Transfer (SIP)
+- pf_pension          : Provident Fund (PF), Gratuity, Pension
+- esi_medical         : Employee State Insurance (ESI), Medical Claim
+- employment          : Offer Letter, Appointment Order, Joining Documents
+- income_tax          : Income Tax, TDS, Form-16
+- gst_invoice         : Tax Invoice, GST Invoice, e-Invoice
+- commercial_invoice  : Commercial Invoice (Sales or Export)
+- factory_license     : Factory License, Registration, Renewal
+- pollution_clearance : Pollution Clearance, Consent to Operate
+- boiler_license      : Boiler License, Pressure Vessel Approval
+- electricity         : Electricity Connection Application, Power Supply
+- gst_returns         : Monthly GST Returns, Factory Returns
+- accident_report     : Factory Accident Report, Safety Report
+- land_approval       : Land, Patta, Factory Site Approval
+- fire_noc            : Fire Safety NOC
+- export_import       : Export Documents, Import Documents
+- grievance           : Grievance, Complaint about Employment or Factory
+- invoice             : General Invoice (when type unclear)
+- contract            : Contracts, Agreements
+- receipt             : Receipts, Bills
+- utility             : Utility bills, general utility
+- other               : Anything that doesn't fit above
+
 RULES:
-- Invoices: Detect Purchase vs Sales.
-- KYC: Extract exact ID strings (Aadhaar, PAN). 
-- Confidence: 0.9-1.0 (clear), 0.7-0.89 (mostly found), < 0.7 (partial/poor).
-- Formatting: Standardize dates to YYYY-MM-DD, remove spaces from IDs, return null for missing fields.
+- Use the filename AND text content together to classify.
+- KYC: Extract exact ID strings (Aadhaar 12-digit, PAN 10-char).
+- Invoices: Detect Purchase vs Sales/Export.
+- Confidence: 0.9-1.0 (clear), 0.7-0.89 (mostly found), <0.7 (partial/poor).
+- Dates: Standardize to YYYY-MM-DD. IDs: remove spaces. Missing fields: return null.
 
 {format_instructions}""",
             input_variables=["filename", "ocr_confidence", "ocr_text"],

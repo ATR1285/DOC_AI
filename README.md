@@ -1,16 +1,23 @@
-# DocAI - Agentic Document Intelligence
+# DOC AIS - Agentic Document Intelligence System
 
-DocAI is a modern, production-ready AI-powered document processing platform. It leverages PaddleOCR, Google Cloud Vision, and LLMs (via Groq) to automate the extraction and classification of documents like invoices, technical specs, and KYC documents.
+DOC AIS is a modern, production-ready AI-powered document processing platform. It leverages PaddleOCR, and LLMs (via Groq) to automate the extraction, classification, and routing of business documents.
 
-## 🚀 Recent Stability Updates
-The project has been fully stabilized with the following improvements:
-- **Poppler-Free PDF Processing**: PDF ingestion now uses `pdfplumber` and `pypdfium2`, removing the dependency on external Poppler binaries for Windows.
-- **Unified Data Schema**: All extraction fields (`doc_type`, `file_name`, `extracted_fields`) are unified across the backend and frontend for 100% data visibility.
-- **Optimized Pipeline**: The document processing pipeline is optimized for speed, completing end-to-end extraction in ~6 seconds.
-- **Health Monitoring**: Built-in `/api/health` monitoring for real-time status tracking.
+## 🛡️ Enterprise Security Updates (New)
+The system now includes 5 key security layers:
+- **Security HTTP Headers**: Protection against Clickjacking, MIME-sniffing, and XSS.
+- **Login Rate Limiting**: Brute-force protection with 15-minute lockout after 5 failed attempts.
+- **Upload Hardening**: Real-time MIME magic-byte validation and 50MB file size limits.
+- **SHA-256 Hashing**: Automatic cryptographic hashing for every document for duplicate prevention.
+- **Audit Logging**: Comprehensive logging of all authentication successes and failures.
+
+## 🚀 Recent Capabilities
+- **Expanded Routing Engine**: Automated routing for 25+ document types (Aadhaar, PAN, GST Invoices, Payroll, Compliance, etc.) to specific departments (Legal, Finance, HR, Compliance).
+- **Poppler-Free PDF Processing**: Fully cross-platform PDF ingestion without external dependencies.
+- **Unified Data Schema**: 100% data visibility across the front-to-back AI pipeline.
+- **High Performance**: End-to-end extraction and classification in ~6 seconds.
 
 ## 🛠️ Tech Stack
-- **Backend**: Python 3.12, FastAPI, SQLAlchemy (SQLite), PaddleOCR, Groq (Llama 3.3).
+- **Backend**: Python 3.13, FastAPI, SQLAlchemy (SQLite), PaddleOCR, Groq (Llama 3.3).
 - **Frontend**: React, Vite, Tailwind CSS, Lucide Icons.
 
 ## 🏁 Getting Started
@@ -55,7 +62,7 @@ npm run dev
 ```
 
 ## 🔑 Default Credentials
-- **Admin**: `admin@agentic.ai` / `admin123`
+- **Admin**: `admin123@gmail.com` / `123456`
 - **Analyst**: `analyst@agentic.ai` / `analyst123`
 
 ## 📊 Access URLs

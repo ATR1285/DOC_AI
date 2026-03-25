@@ -132,7 +132,14 @@ export default function Dashboard() {
                   >
                     <td className="py-2.5 pr-4 text-brand-300 font-medium group-hover:text-brand-400 transition-colors truncate max-w-[160px]">{doc.file_name || doc.id}</td>
                     <td className="py-2.5 pr-4 text-slate-400">{doc.doc_type || '—'}</td>
-                    <td className="py-2.5 pr-4"><span className={`badge ${doc.priority === 'High' ? 'badge-yellow' : doc.priority === 'Critical' ? 'badge-red' : 'badge-gray'}`}>{doc.priority || '—'}</span></td>
+                    <td className="py-2.5 pr-4">{(() => {
+                        const p = (doc.priority || '').toLowerCase()
+                        const cls = p === 'urgent' || p === 'critical' ? 'badge-red'
+                                  : p === 'high' || p === 'standard' ? 'badge-yellow'
+                                  : p === 'low' ? 'badge-blue'
+                                  : 'badge-gray'
+                        return <span className={`badge ${cls}`}>{doc.priority || '—'}</span>
+                      })()}</td>
                     <td className="py-2.5 pr-4"><span className={`badge ${doc.status === 'COMPLETE' ? 'badge-green' : doc.status === 'PENDING_REVIEW' ? 'badge-yellow' : doc.status === 'FAILED' ? 'badge-red' : 'badge-blue'}`}>{doc.status}</span></td>
                     <td className="py-2.5 pr-4">
                       {doc.department ? (

@@ -37,3 +37,9 @@ temp/
 *.jpg
 *.png
 !README.md
+
+# SQLite temporary files
+*.db-shm
+*.db-wal
+backend/docai_local.db-shm
+backend/docai_local.db-wal

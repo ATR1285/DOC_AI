@@ -60,7 +60,7 @@ function LoginPage() {
           <div className="w-14 h-14 rounded-2xl bg-brand-600 flex items-center justify-center mb-3 glow-brand">
             <Bot className="w-8 h-8 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-100">DocAI</h1>
+          <h1 className="text-2xl font-bold text-slate-100">DOC AIS</h1>
           <p className="text-sm text-slate-400 mt-1">Agentic Document Intelligence</p>
         </div>
 
@@ -149,7 +149,7 @@ function Layout({ children }: { children: React.ReactNode }) {
           <div className="w-8 h-8 rounded-xl bg-brand-600 flex items-center justify-center shrink-0">
             <Bot className="w-5 h-5 text-white" />
           </div>
-          {sidebarOpen && <span className="font-bold text-slate-100 text-sm">DocAI</span>}
+          {sidebarOpen && <span className="font-bold text-slate-100 text-sm">DOC AIS</span>}
         </div>
 
         {/* Nav */}

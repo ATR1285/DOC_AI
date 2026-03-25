@@ -92,17 +92,30 @@ export default function DocumentDetail() {
           </div>
           <div className="w-full bg-slate-900/50 rounded-xl border border-white/5 overflow-hidden flex items-center justify-center min-h-[400px]">
             {doc.file_path ? (
-              <img 
-                src={`http://localhost:8000/api/${doc.file_path}`} 
-                alt="Document" 
-                className="max-w-full max-h-[800px] object-contain"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).style.display = 'none';
-                  (e.target as HTMLImageElement).parentElement!.innerHTML = '<p class="text-sm text-slate-500">Preview not available for this file type.</p>';
-                }}
-              />
+              doc.file_path.toLowerCase().endsWith('.pdf') ? (
+                <iframe
+                  src={`http://localhost:8000/api/${doc.file_path}`}
+                  title="Document Preview"
+                  className="w-full"
+                  style={{ minHeight: '600px', border: 'none' }}
+                />
+              ) : (
+                <img
+                  src={`http://localhost:8000/api/${doc.file_path}`}
+                  alt="Document"
+                  className="max-w-full max-h-[800px] object-contain"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).style.display = 'none';
+                    (e.target as HTMLImageElement).parentElement!.innerHTML = '<p class="text-sm text-slate-500">Preview not available for this file type.</p>';
+                  }}
+                />
+              )
             ) : (
-              <p className="text-sm text-slate-500">No file attached.</p>
+              <div className="flex flex-col items-center gap-3 text-slate-500">
+                <ClipboardList className="w-10 h-10 opacity-30" />
+                <p className="text-sm">No preview available.</p>
+                <p className="text-xs text-slate-600">Upload a document to see it here.</p>
+              </div>
             )}
           </div>
         </div>

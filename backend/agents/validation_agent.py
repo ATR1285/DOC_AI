@@ -60,18 +60,50 @@ ROUTING DECISION MATRIX:
 - COMPLIANCE_REVIEW: KYC docs with validation failures, HIGH risk
 - REJECT: FAIL status, conf < 0.50, fraud indicators
 
-DEPARTMENT ASSIGNMENT LOGIC:
-- KYC Documents (Aadhaar, PAN, Passport): -> Finance Department (always for verification)
-- Purchase Invoices: -> Accounts_Payable (if PASS), AP_Review_Queue (if review needed)
-- Sales Invoices: -> Accounts_Receivable (if PASS), AR_Review_Queue (if review needed)
-- Contracts/Agreements/Legal Docs: -> Legal Doc Department
-- Receipts/Bills: -> Finance_General
+DEPARTMENT ASSIGNMENT — use document_type from Understanding Agent to pick the right department:
+
+| document_type        | Assigned Department              |
+|----------------------|----------------------------------|
+| kyc_aadhaar          | Legal Department                 |
+| kyc_pan              | Legal Department                 |
+| kyc_other            | Legal Department                 |
+| payroll              | Finance Department               |
+| pf_pension           | Finance Department               |
+| esi_medical          | Finance Department               |
+| employment           | HR Department                    |
+| income_tax           | Finance Department               |
+| gst_invoice          | Finance / Accounts Department    |
+| commercial_invoice   | Finance / Sales Department       |
+| factory_license      | Legal / Compliance Department    |
+| pollution_clearance  | Legal / Compliance Department    |
+| boiler_license       | Legal / Safety Department        |
+| electricity          | Finance / Operations Department  |
+| gst_returns          | Finance / Accounts Department    |
+| accident_report      | Legal / HR Department            |
+| land_approval        | Legal Department                 |
+| fire_noc             | Legal / Safety Department        |
+| export_import        | Finance Department               |
+| grievance            | HR / Legal Department            |
+| invoice              | Finance / Accounts Department    |
+| contract             | Legal Department                 |
+| receipt              | Finance Department               |
+| utility              | Finance / Operations Department  |
+| other                | Legal Department                 |
+
+ROUTING DECISION MATRIX:
+- AUTO_PROCESS     : PASS status, confidence >= 0.75, LOW risk
+- ANALYST_REVIEW   : PARTIAL status, confidence 0.50-0.74, MEDIUM risk
+- COMPLIANCE_REVIEW: Compliance/legal/safety docs with validation issues, HIGH risk
+- SENIOR_REVIEW    : HIGH or CRITICAL risk on any financial or KYC document
+- REJECT           : FAIL status, confidence < 0.50, fraud indicators
 
 CRITICAL RULES:
-- Always provide decision_reasoning. Add correction_suggestions if OCR errors exist. 
+- Always provide decision_reasoning. Add correction_suggestions if OCR errors exist.
 - Return 1-168 for sla_hours. Priority overrides: urgent (4), standard (72), low (168).
+- Match assigned_department EXACTLY from the table above using the document_type field.
 
 {format_instructions}""",
+
             input_variables=["understanding_output"],
             partial_variables={"format_instructions": self.parser.get_format_instructions()}
         )
